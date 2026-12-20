@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجز بعد مواعيد العمل: أربع خطوات (نسخة تجريبية)</title>
+<style>
+  :root{--ink:#12212b;--muted:#5b6b76;--line:#dfe6ea;--bg:#f5f8f9;--accent:#0f766e;--warn:#b45309;--ok:#15803d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  .demo{background:#111827;color:#fde68a;font-size:13px;padding:8px 12px;text-align:center}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px}
+  header h1{margin:0;font-size:18px}
+  header p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  main{max-width:680px;margin:0 auto;padding:14px 12px 70px}
+  .clock{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+  .clock b{font-size:15px}
+  .closed{color:#b91c1c;font-weight:700}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;opacity:.45;transition:opacity .2s}
+  .step.on{opacity:1;border-color:#99f6e4;box-shadow:0 1px 0 #ccfbf1}
+  .step h2{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center}
+  .num{display:inline-flex;width:22px;height:22px;border-radius:999px;background:#e2e8ea;color:#475569;font-size:12.5px;align-items:center;justify-content:center;flex:0 0 auto}
+  .step.on .num{background:var(--accent);color:#fff}
+  .step p{margin:0 0 10px;color:var(--muted);font-size:13px}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0 3px}
+  input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+  .btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:14px;cursor:pointer;margin-top:10px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+  .bubble{border-radius:12px;padding:10px 12px;font-size:13.5px;margin:8px 0;max-width:92%}
+  .out{background:#dcfce7;margin-inline-start:auto}
+  .in{background:#f1f5f9}
+  .meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .note{background:#fffbeb;border:1px solid #fde68a;color:#7c2d12;border-radius:10px;padding:10px 12px;font-size:12.5px;margin:10px 0}
+  .ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .slot{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:10px;padding:12px;font:inherit;font-size:13.5px;cursor:pointer}
+  .slot.picked{background:var(--accent);color:#fff}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+  .cal div{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:12px;background:#fff;border:1px solid var(--line)}
+  .cal .head{background:transparent;border:0;color:var(--muted);font-size:10.5px;aspect-ratio:auto}
+  .cal .slotday{background:#ccfbf1;border-color:#99f6e4;color:#0f766e;font-weight:700}
+  .kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0;font-size:13.5px}
+  .kv span:first-child{color:var(--muted)}
+  footer{max-width:680px;margin:0 auto;padding:0 12px 28px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<div class="demo">نسخة تجريبية ببيانات وهمية. الأسماء والمواعيد والأرقام كلها وهمية، ومفيش أي رسالة بتتبعت لحد حقيقي.</div>
+
+<header>
+  <h1>عيادة تجريبية: الحجز بعد ما الاستقبال يقفل</h1>
+  <p>أربع خطوات بس، من الفورم لحد ما المدير يوصله إشعار. كل خطوة بتظهر لما اللي قبلها يخلص.</p>
+</header>
+
+<main>
+  <div class="clock">
+    <span>الساعة دلوقتي <b id="clock">21:40</b></span>
+    <span class="closed">الاستقبال مقفول من 5 العصر</span>
+  </div>
+
+  <div class="step on" id="s1">
+    <h2><span class="num">١</span> الفورم بيوصل ويب هوك</h2>
+    <p>مريض بيدخل من إعلان، بيملا الفورم الساعة ٢١:٤٠، والاستقبال مقفول.</p>
+    <label>اسم المريض (وهمي)</label>
+    <input id="name" value="أحمد سمير">
+    <label>الموبايل (وهمي)</label>
+    <input id="phone" value="0100 000 0000">
+    <label>عايز إيه</label>
+    <select id="proc">
+      <option>كشف</option><option>تنظيف</option><option>حشو</option><option>زراعة</option><option>تقويم</option>
+    </select>
+    <button class="btn" id="send">ابعت الفورم</button>
+    <div id="hookOut"></div>
+  </div>
+
+  <div class="step" id="s2">
+    <h2><span class="num">٢</span> رسالة فورية بتسأل عن الإجراء</h2>
+    <p>رسالة بتطلع في أقل من دقيقة، مش تاني يوم الصبح.</p>
+    <div id="chatOut"></div>
+  </div>
+
+  <div class="step" id="s3">
+    <h2><span class="num">٣</span> ميعادين لبكرة</h2>
+    <p>ميعادين بس، مش تقويم كامل يتوه فيه المريض.</p>
+    <div id="slotsOut"></div>
+  </div>
+
+  <div class="step" id="s4">
+    <h2><span class="num">٤</span> الحجز في التقويم وإشعار للمدير</h2>
+    <p>الحجز بيتكتب في تقويم العيادة، والمدير بيوصله إشعار على واتساب في نفس اللحظة.</p>
+    <div id="calOut"></div>
+  </div>
+
+  <div class="note">
+    الخطوة اللي محتاجة حاجة من العيادة: قناة الرسايل. النسخة دي بتوري واتساب، ولو العيادة عايزة SMS، ده محتاج بوابة رسايل باسمها هي، مش حاجة بنملكها إحنا.
+  </div>
+</main>
+
+<footer>
+  صفحة تجريبية من the5vs. بتشتغل ببيانات وهمية في المتصفح، ومفيش أي رسالة بتخرج لأي رقم حقيقي.
+  في التشغيل الحقيقي نفس الأربع خطوات بتشتغل على تقويم العيادة ورقمها.
+</footer>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const NEXT_DAY="الاثنين ٢١ ديسمبر";
+const SLOTS=["١١:٣٠ صباحًا","٥:٠٠ مساءً"];
+let S={sent:false,replied:false,slot:null,booked:false,ref:null};
+
+function on(step,flag){ const el=$("s"+step); if(flag) el.classList.add("on"); else el.classList.remove("on"); }
+
+function renderHook(){
+  if(!S.sent){ $("hookOut").innerHTML=""; return; }
+  const n=$("name").value.trim()||"أحمد سمير";
+  $("hookOut").innerHTML=`
+    <div class="ok">الويب هوك استلم الفورم الساعة ٢١:٤٠:٣٢، والحالة اتسجلت باسم ${esc(n)}.</div>
+    <div class="meta">في التشغيل الحقيقي ده طلب واحد على n8n، بياخد ثانية، ومش محتاج أي سيرفر بنملكه.</div>`;
+}
+
+function renderChat(){
+  if(!S.sent){ $("chatOut").innerHTML=""; return; }
+  const proc=$("proc").value;
+  let html=`
+    <div class="bubble out">أهلاً، عيادة النور معاك. عايز تعمل إيه بالظبط؟ كشف، تنظيف، حشو، زراعة، ولا تقويم؟<div class="meta">٢١:٤٠ · وصلت في ٤١ ثانية</div></div>`;
+  if(S.replied){
+    html+=`<div class="bubble in">${esc(proc)}<div class="meta">٢١:٤١ · رد المريض</div></div>
+    <div class="bubble out">تمام. عندنا ميعادين بكرة، تختار واحد؟<div class="meta">٢١:٤١</div></div>`;
+  } else {
+    html+=`<button class="btn" id="reply">المريض يرد: ${esc(proc)}</button>`;
+  }
+  $("chatOut").innerHTML=html;
+  const b=$("reply"); if(b) b.onclick=()=>{ S.replied=true; renderChat(); on(3,true); renderSlots(); };
+}
+
+function renderSlots(){
+  if(!S.replied){ $("slotsOut").innerHTML=""; return; }
+  $("slotsOut").innerHTML=`
+    <div class="slots">
+      ${SLOTS.map((s,i)=>`<button class="slot ${S.slot===i?"picked":""}" data-i="${i}">${NEXT_DAY}<br>${s}</button>`).join("")}
+    </div>
+    ${S.slot!=null?`<div class="ok">المريض اختار ${NEXT_DAY} الساعة ${SLOTS[S.slot]}.</div>`:""}`;
+  [...$("slotsOut").querySelectorAll(".slot")].forEach(b=>b.onclick=()=>{
+    S.slot=+b.dataset.i; S.booked=true; S.ref="DEMO-"+Math.floor(1000+Math.random()*9000);
+    renderSlots(); on(4,true); renderCal();
+  });
+}
+
+function renderCal(){
+  if(!S.booked){ $("calOut").innerHTML=""; return; }
+  const n=$("name").value.trim()||"أحمد سمير";
+  $("calOut").innerHTML=`
+    <div class="cal">
+      ${["ح","ن","ث","ر","خ","ج","س"].map(d=>`<div class="head">${d}</div>`).join("")}
+      ${Array.from({length:21},(_,i)=>`<div class="${i===20?"slotday":""}">${i+1}</div>`).join("")}
+    </div>
+    <div class="kv"><span>${NEXT_DAY} · ${SLOTS[S.slot]}</span><span>${esc(n)} · ${esc($("proc").value)}</span></div>
+    <div class="kv"><span>الرقم المرجعي</span><span>${S.ref}</span></div>
+    <div class="bubble out" style="margin-top:10px">حجز جديد: ${esc(n)}، ${esc($("proc").value)}، ${NEXT_DAY} ${SLOTS[S.slot]}. الرقم ${S.ref}.<div class="meta">إشعار المدير · واتساب · ٢١:٤٢</div></div>
+    <div class="meta">الخطوتين دول حصلوا قبل ما الاستقبال يفتح الصبح، من غير ما حد يفتح الإيميل.</div>`;
+}
+
+$("send").onclick=()=>{ S.sent=true; S.replied=false; S.slot=null; S.booked=false; renderHook(); on(2,true); renderChat(); renderSlots(); renderCal(); };
+renderHook();
+</script>
+</body>
+</html>
